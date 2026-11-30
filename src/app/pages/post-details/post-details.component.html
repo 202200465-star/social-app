@@ -1,0 +1,83 @@
+<div class="page-narrow">
+  <div class="page-head">
+    <button type="button" class="icon-btn" (click)="back()" aria-label="Go back"><app-icon name="arrow-left" /></button>
+    <h1>Post</h1>
+  </div>
+
+  @if (loading()) {
+    <div class="card post skeleton-card" aria-hidden="true">
+      <div class="row gap"><div class="sk sk-circle"></div><div class="grow"><div class="sk sk-line w40"></div><div class="sk sk-line w25"></div></div></div>
+      <div class="sk sk-line"></div><div class="sk sk-line w80"></div><div class="sk sk-block"></div>
+    </div>
+  } @else if (error()) {
+    <div class="card state">
+      <div class="state-icon error"><app-icon name="alert" [size]="26" /></div>
+      <h3>Post unavailable</h3>
+      <p class="muted">{{ error() }}</p>
+      <div class="row gap-sm">
+        <a routerLink="/" class="btn btn-ghost">Back to feed</a>
+        <button type="button" class="btn btn-primary" (click)="loadPost()">Try again</button>
+      </div>
+    </div>
+  } @else if (post(); as p) {
+    <app-post-card [post]="p" [detail]="true" (commentClick)="focusComment()" />
+
+    <section class="card comments" aria-labelledby="comments-title">
+      <h2 id="comments-title">Comments <span class="badge">{{ p.commentsCount }}</span></h2>
+
+      <form class="comment-form" [formGroup]="commentForm" (ngSubmit)="addComment(file)">
+        <app-avatar [name]="auth.user()?.name ?? ''" [photo]="auth.user()?.photo" [size]="36" />
+        <div class="comment-form-main">
+          <div class="comment-input">
+            <textarea #commentBox [formControl]="newComment" rows="1" placeholder="Write a comment…" aria-label="Write a comment"
+              (keydown.enter)="onEnter($any($event), file)"></textarea>
+            <input #file type="file" accept="image/*" hidden (change)="onCommentFile($event)" />
+            <button type="button" class="icon-btn sm" (click)="file.click()" aria-label="Attach image" [class.on]="commentImage()">
+              <app-icon name="image" [size]="18" />
+            </button>
+            <button type="submit" class="icon-btn sm primary" [disabled]="posting()" aria-label="Send comment">
+              @if (posting()) { <span class="spinner sm"></span> } @else { <app-icon name="send" [size]="18" /> }
+            </button>
+          </div>
+          @if (commentImage(); as f) {
+            <p class="small muted attach">
+              <app-icon name="image" [size]="14" />{{ f.name }}
+              <button type="button" class="link-btn" (click)="commentImage.set(null); file.value = ''">Remove</button>
+            </p>
+          }
+          @if (newComment.touched && newComment.invalid && newComment.dirty) {
+            <p class="field-error">{{ newComment.hasError('maxlength') ? 'Comment is too long (max 1000 characters).' : "Comment can't be empty." }}</p>
+          }
+        </div>
+      </form>
+
+      @if (commentsLoading()) {
+        @for (i of [1, 2]; track i) {
+          <div class="row gap comment-skel"><div class="sk sk-circle sm"></div><div class="grow"><div class="sk sk-line w40"></div><div class="sk sk-line w80"></div></div></div>
+        }
+      } @else if (commentsError()) {
+        <div class="inline-state">
+          <p class="muted">{{ commentsError() }}</p>
+          <button type="button" class="btn btn-ghost sm" (click)="loadComments()">Retry</button>
+        </div>
+      } @else if (!comments().length) {
+        <div class="inline-state">
+          <app-icon name="message" [size]="26" />
+          <p class="muted">No comments yet. Start the conversation!</p>
+        </div>
+      } @else {
+        <div class="comment-list">
+          @for (c of comments(); track c._id) {
+            <app-comment-item [comment]="c" [postId]="p._id" [postOwnerId]="p.user._id"
+              (updated)="onCommentUpdated($event)" (deleted)="onCommentDeleted($event)" />
+          }
+        </div>
+        @if (commentsMore()) {
+          <button type="button" class="btn btn-ghost btn-block" (click)="moreComments()" [disabled]="commentsLoadingMore()">
+            @if (commentsLoadingMore()) { <span class="spinner sm"></span> } Load more comments
+          </button>
+        }
+      }
+    </section>
+  }
+</div>

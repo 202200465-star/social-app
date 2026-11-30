@@ -1,0 +1,75 @@
+<div class="page-narrow">
+  @if (loading()) {
+    <div class="card profile-card" aria-hidden="true">
+      <div class="profile-cover"></div>
+      <div class="profile-body">
+        <div class="sk sk-circle xl"></div>
+        <div class="sk sk-line w40"></div><div class="sk sk-line w25"></div>
+      </div>
+    </div>
+  } @else if (error()) {
+    <div class="card state">
+      <div class="state-icon error"><app-icon name="alert" [size]="26" /></div>
+      <h3>Profile unavailable</h3>
+      <p class="muted">{{ error() }}</p>
+      <div class="row gap-sm">
+        <a routerLink="/" class="btn btn-ghost">Back to feed</a>
+        <button type="button" class="btn btn-primary" (click)="load()">Try again</button>
+      </div>
+    </div>
+  } @else if (user(); as u) {
+    <section class="card profile-card">
+      <div class="profile-cover" [style.background-image]="u.cover ? 'url(' + u.cover + ')' : null"></div>
+      <div class="profile-body">
+        <div class="profile-top">
+          <div class="profile-avatar">
+            <app-avatar [name]="u.name" [photo]="u.photo" [size]="112" />
+            @if (isMe()) {
+              <input #photo type="file" accept="image/*" hidden (change)="onPhoto($event)" />
+              <button type="button" class="avatar-edit" (click)="photo.click()" [disabled]="uploading()" aria-label="Change profile photo">
+                @if (uploading()) { <span class="spinner sm light"></span> } @else { <app-icon name="camera" [size]="16" /> }
+              </button>
+            }
+          </div>
+          <div class="profile-actions">
+            @if (isMe()) {
+              <a routerLink="/posts/new" class="btn btn-primary"><app-icon name="plus" [size]="18" />New post</a>
+              <a routerLink="/change-password" class="btn btn-soft"><app-icon name="lock" [size]="18" />Password</a>
+            } @else {
+              <button type="button" class="btn" [class.btn-primary]="!isFollowing()" [class.btn-soft]="isFollowing()"
+                (click)="toggleFollow()" [disabled]="followBusy()">
+                @if (followBusy()) { <span class="spinner sm"></span> }
+                <app-icon [name]="isFollowing() ? 'user-check' : 'user-plus'" [size]="18" />{{ isFollowing() ? 'Following' : 'Follow' }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <h1 class="profile-name">{{ u.name }}</h1>
+        @if (u.username) { <p class="muted">&#64;{{ u.username }}</p> }
+
+        <ul class="profile-meta muted small">
+          @if (isMe() && u.email) { <li><app-icon name="mail" [size]="16" />{{ u.email }}</li> }
+          @if (u.dateOfBirth) { <li><app-icon name="calendar" [size]="16" />Born {{ u.dateOfBirth | date: 'mediumDate' }}</li> }
+          @if (u.gender) { <li><app-icon name="user" [size]="16" />{{ u.gender === 'male' ? 'Male' : u.gender === 'female' ? 'Female' : u.gender }}</li> }
+          @if (u.createdAt) { <li><app-icon name="calendar" [size]="16" />Joined {{ u.createdAt | date: 'MMMM y' }}</li> }
+        </ul>
+
+        <div class="profile-stats">
+          <div><strong>{{ postsTotal() }}</strong><span>Posts</span></div>
+          <div><strong>{{ followersCount() }}</strong><span>Followers</span></div>
+          <div><strong>{{ followingCount() }}</strong><span>Following</span></div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">{{ isMe() ? 'My posts' : 'Posts' }}</h2>
+    <app-post-list
+      [posts]="posts()" [loading]="postsLoading()" [loadingMore]="postsLoadingMore()" [hasMore]="postsMore()" [error]="postsError()"
+      [emptyTitle]="isMe() ? 'You haven’t posted yet' : 'No posts yet'"
+      [emptyText]="isMe() ? 'Share your first update with everyone.' : u.name + ' hasn’t shared anything yet.'"
+      (loadMore)="loadMore()" (retry)="loadPosts()" (removed)="onRemoved($event)">
+      @if (isMe()) { <a empty-action routerLink="/posts/new" class="btn btn-primary"><app-icon name="plus" [size]="18" />Create a post</a> }
+    </app-post-list>
+  }
+</div>

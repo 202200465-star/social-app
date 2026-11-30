@@ -1,0 +1,96 @@
+<div class="auth-page">
+  <aside class="auth-hero">
+    <div class="brand light"><span class="brand-mark">P</span><span class="brand-name">Pulse</span></div>
+    <h1>Join the<br />conversation.</h1>
+    <p>Create a free account in less than a minute and start sharing with your community.</p>
+    <ul class="hero-points">
+      <li><app-icon name="shield" [size]="18" />Your password is never stored in the browser</li>
+      <li><app-icon name="image" [size]="18" />Share photos and updates</li>
+      <li><app-icon name="heart" [size]="18" />Like and comment on posts</li>
+    </ul>
+  </aside>
+
+  <main class="auth-panel">
+    <form class="auth-card wide" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h2>Create account</h2>
+      <p class="muted">Fill in your details to get started.</p>
+
+      @if (serverError()) {
+        <div class="alert alert-error" role="alert"><app-icon name="alert" [size]="18" />{{ serverError() }}</div>
+      }
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="name">Full name</label>
+          <div class="input-wrap" [class.invalid]="show('name')">
+            <app-icon name="user" [size]="18" class="input-lead" />
+            <input id="name" formControlName="name" placeholder="Ahmed Ali" autocomplete="name" />
+          </div>
+          @if (show('name')) { <p class="field-error">{{ error('name') }}</p> }
+        </div>
+
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-wrap" [class.invalid]="show('username')">
+            <span class="input-lead at">&#64;</span>
+            <input id="username" formControlName="username" placeholder="ahmed_ali" autocomplete="username" />
+          </div>
+          @if (show('username')) { <p class="field-error">{{ error('username') }}</p> }
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="input-wrap" [class.invalid]="show('email')">
+          <app-icon name="mail" [size]="18" class="input-lead" />
+          <input id="email" type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        @if (show('email')) { <p class="field-error">{{ error('email') }}</p> }
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="dob">Date of birth</label>
+          <div class="input-wrap" [class.invalid]="show('dateOfBirth')">
+            <app-icon name="calendar" [size]="18" class="input-lead" />
+            <input id="dob" type="date" formControlName="dateOfBirth" [max]="today" autocomplete="bday" />
+          </div>
+          @if (show('dateOfBirth')) { <p class="field-error">{{ error('dateOfBirth') }}</p> }
+        </div>
+
+        <div class="field">
+          <span class="label">Gender</span>
+          <div class="segmented" role="radiogroup" aria-label="Gender" [class.invalid]="show('gender')">
+            <label><input type="radio" formControlName="gender" value="male" /><span>Male</span></label>
+            <label><input type="radio" formControlName="gender" value="female" /><span>Female</span></label>
+          </div>
+          @if (show('gender')) { <p class="field-error">Please select your gender.</p> }
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="password">Password</label>
+          <app-password-field [control]="form.controls.password" inputId="password" autocomplete="new-password" [invalid]="show('password')" />
+        </div>
+        <div class="field">
+          <label for="rePassword">Confirm password</label>
+          <app-password-field [control]="form.controls.rePassword" inputId="rePassword" autocomplete="new-password" [invalid]="show('rePassword')" />
+          @if (show('rePassword')) { <p class="field-error">{{ error('rePassword') }}</p> }
+        </div>
+      </div>
+
+      <ul class="pw-rules">
+        @for (r of rules(); track r.label) {
+          <li [class.ok]="r.ok"><app-icon [name]="r.ok ? 'check' : 'x'" [size]="14" />{{ r.label }}</li>
+        }
+      </ul>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="loading()">
+        @if (loading()) { <span class="spinner sm light"></span> Creating account… } @else { Create account }
+      </button>
+
+      <p class="auth-switch muted">Already have an account? <a routerLink="/login">Log in</a></p>
+    </form>
+  </main>
+</div>
